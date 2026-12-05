@@ -83,6 +83,7 @@ def delete(task_id):
     flash("Task deleted.", "success")
     return redirect(url_for("index"))
 
+initialize()
+
 if __name__ == "__main__":
-    initialize()
     app.run(debug=True)
