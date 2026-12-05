@@ -1,43 +1,156 @@
+
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Taskboard | My Tasks</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head><body><main class="shell">
-<header><a class="brand" href="/"> <b>✓</b> taskboard</a><span>YOUR SPACE, YOUR PACE</span></header>
-<section class="intro"><div><p class="eyebrow">PERSONAL WORKSPACE</p>
-<h1>Make room for<br><em>what matters.</em></h1><p class="muted">A clear view of your tasks, one step at a time.</p></div>
-<div class="today"><small>TODAY</small><strong>{{ today }}</strong><span>Small progress counts.</span></div></section>
-{% with messages = get_flashed_messages(with_categories=true) %}{% for kind,msg in messages %}
-<div class="flash {{ kind }}">{{ msg }}</div>{% endfor %}{% endwith %}
+</head>
+<body>
+<main class="shell">
+
+<header>
+    <a class="brand" href="/"><b>✓</b> taskboard</a>
+    <div class="account">
+        <span>Hi, {{ username }}!</span>
+        <form action="{{ url_for('logout') }}" method="post">
+            <button class="logout">Log out</button>
+        </form>
+    </div>
+</header>
+
+<section class="intro">
+    <div>
+        <p class="eyebrow">PERSONAL WORKSPACE</p>
+        <h1>Make room for<br><em>what matters.</em></h1>
+        <p class="muted">A clear view of your tasks, one step at a time.</p>
+    </div>
+    <div class="today">
+        <small>TODAY</small>
+        <strong>{{ today }}</strong>
+        <span>Small progress counts.</span>
+    </div>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for kind,msg in messages %}
+<div class="flash {{ kind }}">{{ msg }}</div>
+{% endfor %}
+{% endwith %}
+
 <section class="stats">
-<div><small>ALL TASKS</small><strong>{{ counts.total }}</strong></div>
-<div><small>PENDING</small><strong>{{ counts.pending }}</strong></div>
-<div><small>IN PROGRESS</small><strong>{{ counts.progress }}</strong></div>
-<div><small>COMPLETED</small><strong>{{ counts.completed }}</strong></div></section>
-<section class="layout"><aside class="panel"><p class="eyebrow">GET IT OUT OF YOUR HEAD</p><h2>New task</h2>
-<form action="/add" method="post">
-<label>Task title</label><input name="title" maxlength="100" placeholder="What needs doing?" required>
-<label>A few details <small>OPTIONAL</small></label><textarea name="description" rows="3" placeholder="Add a useful note..."></textarea>
-<div class="twocol"><div><label>Due date</label><input type="date" name="due_date"></div>
-<div><label>Priority</label><select name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></div></div>
-<button class="primary">Add to my list <span>↗</span></button></form></aside>
-<section class="panel"><div class="listhead"><div><p class="eyebrow">THE GAME PLAN</p><h2>Your tasks</h2></div>
-<form class="search" method="get"><input name="q" value="{{ search }}" placeholder="Search tasks...">
-<input type="hidden" name="status" value="{{ status_filter }}"><button>⌕</button></form></div>
-<nav>{% for item in ['All','Pending','In Progress','Completed'] %}
-<a class="{% if status_filter==item %}active{% endif %}" href="{{ url_for('index',status=item,q=search) }}">{{ item }}</a>{% endfor %}</nav>
-{% if tasks %}{% for task in tasks %}<article class="task">
-<div class="tasktext"><span class="dot {{ task.status|lower|replace(' ','-') }}"></span><div>
-<h3 class="{% if task.status=='Completed' %}done{% endif %}">{{ task.title }}</h3>
-{% if task.description %}<p>{{ task.description }}</p>{% endif %}
-<div class="meta"><span class="priority {{ task.priority|lower }}">{{ task.priority }} priority</span>
-{% if task.due_date %}<span>Due {{ task.due_date }}</span>{% endif %}</div></div></div>
-<div class="actions"><form method="post" action="{{ url_for('update_status',task_id=task.id) }}">
-<select name="status" aria-label="Task status" onchange="this.form.submit()">
-{% for s in ['Pending','In Progress','Completed'] %}<option {% if task.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></form>
-<form method="post" action="{{ url_for('delete',task_id=task.id) }}" onsubmit="return confirm('Delete this task?')">
-<button class="delete" aria-label="Delete task">×</button></form></div></article>{% endfor %}
-{% else %}<div class="empty"><span>✳</span><h3>Nothing on this list yet.</h3><p>Add a task or try another filter.</p></div>{% endif %}
-</section></section><footer>Built to turn a long to-do list into a manageable day.</footer>
-</main></body></html>
+    <div><small>ALL TASKS</small><strong>{{ counts.total }}</strong></div>
+    <div><small>PENDING</small><strong>{{ counts.pending }}</strong></div>
+    <div><small>IN PROGRESS</small><strong>{{ counts.progress }}</strong></div>
+    <div><small>COMPLETED</small><strong>{{ counts.completed }}</strong></div>
+</section>
+
+<section class="layout">
+<aside class="panel">
+    <p class="eyebrow">GET IT OUT OF YOUR HEAD</p>
+    <h2>New task</h2>
+
+    <form action="{{ url_for('add') }}" method="post">
+        <label>Task title</label>
+        <input name="title" maxlength="100" placeholder="What needs doing?" required>
+
+        <label>A few details <small>OPTIONAL</small></label>
+        <textarea name="description" rows="3" placeholder="Add a useful note..."></textarea>
+
+        <div class="twocol">
+            <div>
+                <label>Due date</label>
+                <input type="date" name="due_date">
+            </div>
+            <div>
+                <label>Priority</label>
+                <select name="priority">
+                    <option>Low</option>
+                    <option selected>Medium</option>
+                    <option>High</option>
+                </select>
+            </div>
+        </div>
+        <button class="primary">Add to my list <span>↗</span></button>
+    </form>
+</aside>
+
+<section class="panel">
+    <div class="listhead">
+        <div>
+            <p class="eyebrow">THE GAME PLAN</p>
+            <h2>Your tasks</h2>
+        </div>
+        <form class="search" method="get">
+            <input name="q" value="{{ search }}" placeholder="Search tasks...">
+            <input type="hidden" name="status" value="{{ status_filter }}">
+            <button>⌕</button>
+        </form>
+    </div>
+
+    <nav>
+        {% for item in ['All','Pending','In Progress','Completed'] %}
+        <a class="{% if status_filter==item %}active{% endif %}"
+           href="{{ url_for('index',status=item,q=search) }}">{{ item }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if tasks %}
+        {% for task in tasks %}
+        <article class="task">
+            <div class="tasktext">
+                <span class="dot {{ task.status|lower|replace(' ','-') }}"></span>
+                <div>
+                    <h3 class="{% if task.status=='Completed' %}done{% endif %}">
+                        {{ task.title }}
+                    </h3>
+                    {% if task.description %}
+                    <p>{{ task.description }}</p>
+                    {% endif %}
+                    <div class="meta">
+                        <span class="priority {{ task.priority|lower }}">
+                            {{ task.priority }} priority
+                        </span>
+                        {% if task.due_date %}
+                        <span>Due {{ task.due_date }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <form method="post"
+                      action="{{ url_for('update_status',task_id=task.id) }}">
+                    <select name="status" aria-label="Task status"
+                            onchange="this.form.submit()">
+                        {% for s in ['Pending','In Progress','Completed'] %}
+                        <option {% if task.status==s %}selected{% endif %}>
+                            {{ s }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </form>
+
+                <form method="post"
+                      action="{{ url_for('delete',task_id=task.id) }}"
+                      onsubmit="return confirm('Delete this task?')">
+                    <button class="delete" aria-label="Delete task">×</button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
+    {% else %}
+        <div class="empty">
+            <span>✳</span>
+            <h3>Nothing on this list yet.</h3>
+            <p>Add a task or try another filter.</p>
+        </div>
+    {% endif %}
+</section>
+</section>
+
+<footer>Built to turn a long to-do list into a manageable day.</footer>
+</main>
+</body>
+</html>
